@@ -49,23 +49,7 @@ export const dashboard = {
         // TODO: 4. Escuchar el evento 'click' en el botón de página siguiente (this.elements.nextBtn)
         //          - Si store.state.currentPage es menor que store.state.totalPages, sumarle 1.
         //          - Llamar a loadCharacters() y hacer scroll hacia arriba.
-        card.innerHTML = `
-                <div class="card-image-wrapper">
-                    <img src="${char.image}" alt="${char.name}" loading="lazy">
-                </div>
-                <div class="card-content">
-                    <h3 class="character-name">${char.name}</h3>
-                    <div class="status-label status-${char.status.toLowerCase()}">
-                        <span class="status-indicator"></span>
-                        ${char.status}
-                    </div>
-                    <button class="fav-btn ${isFav ? 'active' : ''}" data-id="${char.id}">
-                        <i data-lucide="star"></i>
-                        <span>${isFav ? 'En Favoritos' : "Añadir a Favoritos"}</span>
-                    </button>
-                </div>  
-            `;
-
+    
 
         let timeout;
         this.elements.search.addEventListener('input', (e) => {
@@ -117,12 +101,12 @@ export const dashboard = {
      */
     renderGrid() {
         // TODO: 1. Limpiar las tarjetas de personajes anteriores en la grilla (puedes borrar todos los elementos con clase '.character-card').
-        const cards = this.elements.grid.querySelectorAll('.character-card');
+        const cards = this.elements.grid.querySelectorAll('character-card');
         cards.forEach(c => c.remove());
         store.state.characters.forEach(char => {
             const isFav = store.isFavorite(char.id);
             const card = document.createElement('div');
-            card.className = '.character-card';
+            card.className = 'character-card';
             card.innerHTML = `
                 <div class="card-image-wrapper">
                     <img src="${char.image}" alt="${char.name}" loading="lazy">
@@ -140,9 +124,9 @@ export const dashboard = {
                 </div>  
             `;
 
-            //card.querySelector('.fav-button').addEventListener('click', (e) => {
+            card.querySelector('.fav-button').addEventListener('click', (e) => {
 
-            //})
+            })
             this.elements.grid.appendChild(card);
         })
         // TODO: 2. Recorrer la lista de personajes en store.state.characters.
@@ -169,14 +153,44 @@ export const dashboard = {
         //          - Inyectar el HTML para estado vacío (puedes ver la plantilla de vacíos en index.html o usar un div simple con clase 'empty-favorites').
         //          - Terminar la ejecución de la función.
         //
+        if (!favorites || favorites.length === 0) {
+            favoritesList.innerHTML = `
+            <div class="empty-favorites">
+                <p>No tienes personajes favoritos aún.</p>
+            </div>
+        `;
+            return;
+        }
         // TODO: 2. Si hay favoritos, vaciar favoritesList.innerHTML.
+        favoritesList.innerHTML = '';
         // TODO: 3. Recorrer cada favorito de store.state.favorites.
-        // TODO: 4. Crear un elemento div con clase 'fav-item' e inyectarle su estructura HTML (usa recursos/resursos.md como guía).
-        // TODO: 5. Agregar un escuchador de eventos click en el botón de eliminar favorito (.remove-fav):
-        //          - Aquel que llama a store.toggleFavorite(favorito) para quitarlo.
-        //          - Llamar de nuevo a renderFavorites() y renderGrid() para que toda la interfaz se actualice.
-        // TODO: 6. Añadir el elemento creado a favoritesList.
-        // TODO: 7. Llamar a lucide.createIcons() para pintar el icono de cierre.
+        favorites.forEach((favorito) => {
+            const favItem = document.createElement('div');
+            favItem.className = 'fav-item';
+            favItem.innerHTML = `
+            <img src="${favorito.image}" alt="${favorito.name}">
+            <span>${favorito.name}</span>
+            <button class="remove-fav" title="Eliminar de favoritos">
+                <i data-lucide="x"></i>
+            </button>
+        `;
+            // TODO: 4. Crear un elemento div con clase 'fav-item' e inyectarle su estructura HTML (usa recursos/resursos.md como guía).
+            // TODO: 5. Agregar un escuchador de eventos click en el botón de eliminar favorito (.remove-fav):
+            //          - Aquel que llama a store.toggleFavorite(favorito) para quitarlo.
+            //          - Llamar de nuevo a renderFavorites() y renderGrid() para que toda la interfaz se actualice.
+            const removeBtn = favItem.querySelector('.remove-fav');
+            removeBtn.addEventListener('click', () => {
+                store.toggleFavorite(favorito);
+                this.renderFavorites();
+                this.renderGrid();
+            });
+
+            // 6. Añadir el elemento creado a favoritesList
+            favoritesList.appendChild(favItem);
+        });
+
+        // 7. Llamar a lucide.createIcons() para pintar el icono de cierre
+        lucide.createIcons();
     },
 
     /**
