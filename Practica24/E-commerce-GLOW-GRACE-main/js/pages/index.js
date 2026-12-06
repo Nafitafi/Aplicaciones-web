@@ -25,9 +25,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     // TODO: 3. Guardar en allProducts el resultado de await obtenerProductos()
     // TODO: 4. Llamar a renderProducts(allProducts)
     updateCartCounter();
+    setupEventListeners();
     allProducts = await obtenerProductos();
     renderProducts(allProducts);
-    setupEventListeners();
 });
 
 /**
@@ -39,12 +39,12 @@ function renderProducts(products) {
     // TODO: 1. Si products está vacío, poner noResultsTemplate() en productsGrid.innerHTML y hacer return
     // TODO: 2. Poner en productsGrid.innerHTML:
     //          products.map(productCardTemplate).join('')
-    if (products.length === 0){
+    if (products.length === 0) {
         productsGrid.innerHTML = noResultsTemplate();
         return;
     }
 
-    productsGrid.innerHTML = products.map(productCardTemplate).join(' ');
+    productsGrid.innerHTML = products.map(productCardTemplate).join('');
 }
 
 /**
@@ -52,7 +52,7 @@ function renderProducts(products) {
  */
 function updateCartCounter() {
     // TODO: Poner getCartUnitCount() en cartCounter.textContent
-    cartCounter.innerHTML = getCartUnitCount();
+    cartCounter.textContent = getCartUnitCount();
 }
 
 /**
@@ -70,14 +70,17 @@ function setupEventListeners() {
     searchInput.addEventListener('input', (e) => filterProducts(e.target.value));
     productsGrid.addEventListener('click', (e) => {
         const btn = e.target.closest('.add-to-cart-btn');
-        if(!btn){
-            return
+        if (!btn) {
+            return;
         }
         const id = Number(btn.dataset.id);
         const product = allProducts.find(p => p.id === id);
-        addToCart(product)
+        if (!product) {
+            return;
+        }
+        addToCart(product);
         updateCartCounter();
-    })
+    });
 }
 
 /**
@@ -90,8 +93,8 @@ function filterProducts(filtro) {
     // TODO: 2. Filtrar allProducts: los que su title.toLowerCase() incluya (includes) el texto
     // TODO: 3. Llamar a renderProducts con el resultado
     const texto = filtro.trim().toLowerCase();
-    const filtered = allProducts.filter(product => {
-        product.tittle.toLowerCase().includes(texto);
-    })
+    const filtered = allProducts.filter(product =>
+        product.title.toLowerCase().includes(texto)
+    );
     renderProducts(filtered);
 }

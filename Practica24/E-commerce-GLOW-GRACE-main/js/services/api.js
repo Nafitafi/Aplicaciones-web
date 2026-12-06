@@ -33,6 +33,7 @@ export async function obtenerProductos() {
         return data.products;
 
     } catch (error) {
+        console.error(error);
         return [];
     }
 }
@@ -52,4 +53,21 @@ export async function sendCheckout(cartData) {
     // TODO: 2. Si !response.ok, lanzar un Error:
     //          throw new Error('Ocurrió un error al procesar la compra en el servidor.')
     // TODO: 3. Retornar response.json()
+    const response = await fetch(`${API_URL}/carts/add`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            userId: 1,
+            products: cartData.map(item => ({
+                id: item.id,
+                quantity: item.quantity
+            }))
+        })
+    });
+
+    if (!response.ok) {
+        throw new Error('Ocurrió un error al procesar la compra en el servidor.');
+    }
+
+    return response.json();
 }

@@ -47,11 +47,11 @@ export function removeFromCart(productId) {
     // TODO: 1. Buscar su posición con cart.findIndex(...)
     // TODO: 2. Si se encontró (index !== -1), quitarlo con cart.splice(index, 1)
     // TODO: 3. Llamar a saveCart()
-    const index = cart.findIndex( i => i.id === productId)
-    if(index !== -1){
-        cart.splice(index, -1)
+    const index = cart.findIndex(i => i.id === productId);
+    if (index !== -1) {
+        cart.splice(index, 1);
     }
-    saveCart
+    saveCart();
 }
 
 /** Vacía el carrito (después de comprar). */

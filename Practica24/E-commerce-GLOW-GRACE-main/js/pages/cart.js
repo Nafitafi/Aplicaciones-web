@@ -24,6 +24,8 @@ const modalCloseBtn = document.getElementById('modal-close-btn');
 document.addEventListener('DOMContentLoaded', () => {
     // TODO: 1. Llamar a renderCartPage()
     // TODO: 2. Llamar a setupEventListeners()
+    renderCartPage();
+    setupEventListeners();
 });
 
 /**
@@ -35,6 +37,18 @@ function renderCartPage() {
     // TODO: 2. Poner getCartUnitCount() en summaryCount.textContent
     // TODO: 3. Poner `$${getCartTotal()}` en summaryTotal.textContent
     // TODO: 4. Llamar a lucide.createIcons() para que aparezca el ícono de la papelera
+    if (cart.length === 0) {
+        cartItemContainer.innerHTML = emptyCartTemplate();
+    } else {
+        cartItemContainer.innerHTML = cart.map(cartItemTemplate).join('');
+    }
+
+    summaryCount.textContent = getCartUnitCount();
+    summaryTotal.textContent = `$${getCartTotal()}`;
+
+    if (typeof lucide !== 'undefined') {
+        lucide.createIcons();
+    }
 }
 
 /**
@@ -52,6 +66,26 @@ function setupEventListeners() {
     // TODO: 3. Escuchar 'click' en modalCloseBtn:
     //          - Quitar la clase 'active' a modal y a overlay
     //          - Redirigir a 'index.html'
+    cartItemContainer.addEventListener('click', (e) => {
+        const qtyBtn = e.target.closest('.qty-btn');
+        if (qtyBtn) {
+            handleQuantityChange(Number(qtyBtn.dataset.id), qtyBtn.classList.contains('plus'));
+            return;
+        }
+
+        const deleteBtn = e.target.closest('.delete-btn');
+        if (deleteBtn) {
+            handleRemove(Number(deleteBtn.dataset.id));
+        }
+    });
+
+    checkoutForm.addEventListener('submit', handleCheckout);
+
+    modalCloseBtn.addEventListener('click', () => {
+        modal.classList.remove('active');
+        overlay.classList.remove('active');
+        window.location.href = 'index.html';
+    });
 }
 
 /**
@@ -64,6 +98,17 @@ function handleQuantityChange(id, isPlus) {
     // TODO: 1. Buscar el item en cart con find; si no existe, return
     // TODO: 2. Si isPlus, sumarle 1 a quantity. Si no y quantity > 1, restarle 1
     // TODO: 3. Llamar a saveCart() y renderCartPage()
+    const item = cart.find(i => i.id === id);
+    if (!item) return;
+
+    if (isPlus) {
+        item.quantity += 1;
+    } else if (item.quantity > 1) {
+        item.quantity -= 1;
+    }
+
+    saveCart();
+    renderCartPage();
 }
 
 /**
@@ -74,6 +119,10 @@ function handleQuantityChange(id, isPlus) {
 function handleRemove(id) {
     // TODO: Si window.confirm('¿Estás seguro que deseas eliminar el producto del carrito?')
     //       es true, llamar a removeFromCart(id) y renderCartPage()
+    if (window.confirm('¿Estás seguro que deseas eliminar el producto del carrito?')) {
+        removeFromCart(id);
+        renderCartPage();
+    }
 }
 
 /**
@@ -94,4 +143,30 @@ async function handleCheckout(e) {
     //          - Agregar la clase 'active' a modal y a overlay
     // TODO: 5. En el catch: alert('Hubo un error al procesar tu compra. Por favor, intenta de nuevo.')
     // TODO: 6. En el finally: volver a habilitar confirmBtn y regresarle su texto original
+    e.preventDefault();
+
+    if (cart.length === 0) {
+        alert('Tu carrito está vacío. Agrega productos antes de confirmar la compra.');
+        return;
+    }
+
+    const originalText = confirmBtn.textContent;
+    confirmBtn.disabled = true;
+    confirmBtn.textContent = 'Procesando...';
+
+    try {
+        const result = await sendCheckout(cart);
+        document.getElementById('modal-transaction-id').textContent = `#${result.id}`;
+        document.getElementById('modal-products-count').textContent = getCartUnitCount();
+        clearCart();
+        renderCartPage();
+        modal.classList.add('active');
+        overlay.classList.add('active');
+    } catch (error) {
+        console.error(error);
+        alert('Hubo un error al procesar tu compra. Por favor, intenta de nuevo.');
+    } finally {
+        confirmBtn.disabled = false;
+        confirmBtn.textContent = originalText;
+    }
 }
